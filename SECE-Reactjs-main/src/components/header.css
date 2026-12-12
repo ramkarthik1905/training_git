@@ -1,10 +1,96 @@
-header{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 24px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
 }
-nav{
-    display: flex;
-    justify-content: space-around;
-    gap: 10px;
+
+.app-logo {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #1d2b23;
+  text-decoration: none;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.app-nav a {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.app-nav a:hover {
+  color: #2563eb;
+}
+
+.app-nav-admin {
+  color: #0f766e !important;
+  font-weight: 700 !important;
+}
+
+.app-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.role-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.role-badge.user {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.role-badge.admin {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.logout-btn,
+.auth-nav-link {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.logout-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+}
+
+.logout-btn:hover {
+  background: #f8fafc;
+}
+
+.auth-nav-link {
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  background: #ffffff;
+}
+
+.auth-nav-link.primary {
+  border-color: #286b4b;
+  background: #286b4b;
+  color: #ffffff;
 }

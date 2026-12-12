@@ -1,41 +1,46 @@
 import "./App.css";
+import { lazy, Suspense } from "react";
 import Header from "./components/Header";
-import Home from "./pages/Home";
-import Pricing from "./pages/Pricing";
-import About from "./pages/About";
-import Signup from "./pages/Signup";
-import Login from "./pages/Login";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import Fruits from "./pages/Fruits";
-import Products from "./pages/Products";
-import ProductDetails from "./pages/ProductDetails";
-import Important from "./pages/Important";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
-import Admin from "./pages/Admin";
+
+const Home = lazy(() => import("./pages/Home"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const About = lazy(() => import("./pages/About"));
+const Signup = lazy(() => import("./pages/Signup"));
+const Login = lazy(() => import("./pages/Login"));
+const Products = lazy(() => import("./pages/Products"));
+const ProductDetails = lazy(() => import("./pages/ProductDetails"));
+const Important = lazy(() => import("./pages/Important"));
+const Admin = lazy(() => import("./pages/Admin"));
+const Chat = lazy(() => import("./pages/Chat"));
 
 function App() {
   return (
     <BrowserRouter>
       <Header />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/register" element={<Signup />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/pricing" element={<Pricing />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/product/:id" element={<ProductDetails />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route
-          path="/important"
-          element={
-            <ProtectedRoute>
-              <Important />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
+      <Suspense fallback={<div role="status">Loading page...</div>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/register" element={<Signup />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/pricing" element={<Pricing />} />
+          <Route path="/products" element={<ProtectedRoute><Products /></ProtectedRoute>} />
+          <Route path="/product/:id" element={<ProtectedRoute><ProductDetails /></ProtectedRoute>} />
+          <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
+          <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
+          <Route
+            path="/important"
+            element={
+              <ProtectedRoute>
+                <Important />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

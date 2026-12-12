@@ -1,10 +1,28 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminForm from "../components/admin/AdminForm";
 import AdminTable from "../components/admin/AdminTable";
 import { clearLoginSession } from "../lib/auth";
 import { API_BASE_URL } from "../lib/api";
 import "./Admin.css";
+
+function getAuthHeaders() {
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
+  };
+}
+
+async function extractErrorMessage(response) {
+  const text = await response.text();
+  if (!text) return `Request failed (${response.status})`;
+  try {
+    const parsed = JSON.parse(text);
+    return parsed.detail || parsed.message || parsed.error || text;
+  } catch {
+    return text;
+  }
+}
 
 export default function Admin() {
   const [products, setProducts] = useState([]);
@@ -13,30 +31,25 @@ export default function Admin() {
   const [reload, setReload] = useState(0);
   const navigate = useNavigate();
 
-  // Every product request needs the login token
-  const headers = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("token")}`,
-  };
-
-  // Show the right message when a request fails
-  async function handleError(response) {
+  const handleError = useCallback(async (response) => {
     if (response.status === 401) {
-      clearLoginSession(); // token missing or expired
+      clearLoginSession();
       navigate("/login");
     } else if (response.status === 403) {
-      setMessage("You are not allowed to do this");
+      setMessage("You are not allowed to do this. Admin privileges required.");
     } else {
-      setMessage(await response.text()); // e.g. "product with id 1 already exists"
+      setMessage(await extractErrorMessage(response));
     }
-  }
+  }, [navigate]);
 
   // GET all products (runs again every time "reload" changes)
   useEffect(
     function () {
       async function fetchProducts() {
         try {
-          const response = await fetch(`${API_BASE_URL}/products`, { headers });
+          const response = await fetch(`${API_BASE_URL}/products`, {
+            headers: getAuthHeaders(),
+          });
           if (!response.ok) return handleError(response);
           setProducts(await response.json());
         } catch {
@@ -46,7 +59,7 @@ export default function Admin() {
 
       fetchProducts();
     },
-    [reload],
+    [reload, handleError],
   );
 
   // ADD (POST). Returns true if it worked.
@@ -54,13 +67,13 @@ export default function Admin() {
     try {
       const response = await fetch(`${API_BASE_URL}/products`, {
         method: "POST",
-        headers,
+        headers: getAuthHeaders(),
         body: JSON.stringify(product),
       });
 
       if (response.ok) {
         setMessage(await response.text()); // "product is stored"
-        setReload(reload + 1);
+        setReload((value) => value + 1);
         return true;
       }
       await handleError(response);
@@ -75,14 +88,19 @@ export default function Admin() {
     try {
       const response = await fetch(`${API_BASE_URL}/products/${product.id}`, {
         method: "PUT",
-        headers,
-        body: JSON.stringify({ name: product.name, price: product.price, image: product.image }),
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          name: product.name,
+          price: product.price,
+          image: product.image,
+          description: product.description,
+        }),
       });
 
       if (response.ok) {
         setMessage(await response.text()); // "product is updated"
         setEditingProduct(null);
-        setReload(reload + 1);
+        setReload((value) => value + 1);
         return true;
       }
       await handleError(response);
@@ -99,12 +117,13 @@ export default function Admin() {
     try {
       const response = await fetch(`${API_BASE_URL}/products/${id}`, {
         method: "DELETE",
-        headers,
+        headers: getAuthHeaders(),
       });
 
       if (response.ok) {
         setMessage(await response.text()); // "deleted"
-        setReload(reload + 1);
+        if (editingProduct?.id === id) setEditingProduct(null);
+        setReload((value) => value + 1);
       } else {
         await handleError(response);
       }
@@ -120,6 +139,7 @@ export default function Admin() {
       {message && <p className="admin-message">{message}</p>}
 
       <AdminForm
+        key={editingProduct?.id ?? "new"}
         editingProduct={editingProduct}
         onSave={editingProduct ? handleUpdate : handleAdd}
         onCancel={() => setEditingProduct(null)}

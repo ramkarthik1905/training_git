@@ -11,6 +11,7 @@ export default function AdminTable({ products, onEdit, onDelete }) {
           <th>Id</th>
           <th>Name</th>
           <th>Price</th>
+          <th>Description</th>
           <th>Actions</th>
         </tr>
       </thead>
@@ -25,6 +26,7 @@ export default function AdminTable({ products, onEdit, onDelete }) {
               <td>{product.id}</td>
               <td>{product.name}</td>
               <td>₹{product.price}</td>
+              <td className="admin-description-cell">{product.description || "-"}</td>
               <td>
                 <button onClick={() => onEdit(product)}>Edit</button>
                 <button onClick={() => onDelete(product.id)}>Delete</button>

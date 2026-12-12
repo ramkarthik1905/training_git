@@ -31,6 +31,45 @@
   font-size: 15px;
 }
 
+.admin-description-field {
+  width: 100%;
+  max-width: 620px;
+  text-align: left;
+}
+
+.admin-description-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.admin-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font-size: 15px;
+  resize: vertical;
+}
+
+.ai-description-button {
+  background: #2563eb;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+}
+
+.admin-description-cell {
+  max-width: 280px;
+  color: #555;
+}
+
+.admin-generation-error {
+  color: #b91c1c !important;
+}
+
 /* validation error under each input */
 .admin-form p {
   color: red;

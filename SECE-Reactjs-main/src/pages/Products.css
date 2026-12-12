@@ -18,6 +18,35 @@
   gap: 25px;
 }
 
+.smart-search {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  max-width: 700px;
+  margin: 0 auto 12px;
+}
+
+.smart-search input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+
+.smart-search button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.search-message {
+  color: #475569;
+  margin-bottom: 18px;
+}
+
 @media (max-width: 900px) {
   .products-grid {
     grid-template-columns: repeat(2, 1fr);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react"
+import { useMemo } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -11,20 +11,23 @@ export const Meteors = ({
   angle = 215,
   className
 }) => {
-  const [meteorStyles, setMeteorStyles] = useState([])
+  const meteorStyles = useMemo(
+    () =>
+      Array.from({ length: number }, (_, index) => {
+        const position = ((index * 37 + 13) % 100)
+        const delayProgress = (index % 7) / 6
+        const durationProgress = (index % 9) / 8
 
-  useEffect(() => {
-    const styles = [...new Array(number)].map(() => ({
-      "--angle": -angle + "deg",
-      top: "-5%",
-      left: `calc(0% + ${Math.floor(Math.random() * window.innerWidth)}px)`,
-      animationDelay: Math.random() * (maxDelay - minDelay) + minDelay + "s",
-      animationDuration:
-        Math.floor(Math.random() * (maxDuration - minDuration) + minDuration) +
-        "s",
-    }))
-    setMeteorStyles(styles)
-  }, [number, minDelay, maxDelay, minDuration, maxDuration, angle])
+        return {
+          "--angle": -angle + "deg",
+          top: "-5%",
+          left: `${position}%`,
+          animationDelay: `${minDelay + delayProgress * (maxDelay - minDelay)}s`,
+          animationDuration: `${minDuration + durationProgress * (maxDuration - minDuration)}s`,
+        }
+      }),
+    [number, angle, minDelay, maxDelay, minDuration, maxDuration]
+  )
 
   return (
     <>
